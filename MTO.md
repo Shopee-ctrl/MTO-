@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MTO Picking Processor - Mã Vạch To Cân Đối</title>
+    <title>MTO Picking Processor - A5 QR Template</title>
     <style>
         :root {
             --gradient-banner: linear-gradient(90deg, #1499ca 0%, #1da1f2 50%, #7834bc 100%);
@@ -54,10 +54,49 @@
         .logo-text span { font-size: 12px; color: #64748b; }
         .status-ready { color: #10b981; font-weight: 600; }
 
-        .upload-section {
+        .inputs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
             padding: 24px 32px;
             background: #f8fafc;
             border-bottom: 1px solid var(--border-ui);
+        }
+        .inputs-row {
+            display: flex;
+            gap: 16px;
+            width: 100%;
+        }
+        .input-block {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        .input-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .input-field {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1e293b;
+            box-sizing: border-box;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
         .paste-zone {
             width: 100%;
@@ -88,15 +127,17 @@
         }
         .banner-left h3 { margin: 0; font-size: 24px; font-weight: 700; }
         .banner-left p { margin: 4px 0 0 0; font-size: 13px; opacity: 0.9; }
-        .banner-right { display: flex; align-items: center; gap: 32px; }
-        .total-box { text-align: right; }
+        
+        .banner-right { display: flex; align-items: center; gap: 24px; }
+        .stats-group { display: flex; gap: 24px; }
+        .total-box { text-align: center; min-width: 80px; }
         .total-label { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.8; letter-spacing: 0.5px; }
-        .total-count { font-size: 36px; font-weight: 800; line-height: 1; margin-top: 4px; }
+        .total-count { font-size: 32px; font-weight: 800; line-height: 1; margin-top: 4px; }
         
         .btn-download-pdf {
             background: #ffffff;
             color: #1d4ed8;
-            padding: 12px 24px;
+            padding: 12px 20px;
             border-radius: 8px;
             font-weight: 700;
             font-size: 14px;
@@ -107,16 +148,18 @@
 
         .table-responsive { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
-        th { background-color: #fafbfc; color: #64748b; padding: 16px 20px; font-weight: 700; border-bottom: 2px solid #edf2f7; text-transform: uppercase; font-size: 11px; }
+        th { background-color: #fafbfc; color: #64748b; padding: 16px 20px; font-weight: 700; border-bottom: 2px solid #edf2f7; text-transform: uppercase; font-size: 11px; cursor: pointer; user-select: none; }
+        th:hover { background-color: #f1f5f9; color: #1e293b; }
         td { padding: 16px 20px; border-bottom: 1px solid #edf2f7; color: #334155; }
         .qty-badge { background-color: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 6px; font-weight: bold; display: inline-block; }
+        .sort-icon { margin-left: 4px; font-size: 10px; color: #94a3b8; }
 
-        /* ================= KHU VỰC IN: CÂN ĐỐI MÃ VẠCH LỚN THEO MẪU ================= */
+        /* ================= KHU VỰC IN CHUẨN KHỔ A5 NGANG ================= */
         #printArea { display: none; }
 
         @media print {
             @page {
-                size: landscape;
+                size: A5 landscape;
                 margin: 0mm;
             }
             html, body {
@@ -128,140 +171,254 @@
             .container { display: none !important; }
             #printArea { 
                 display: block !important; 
-                width: auto;
-                height: auto;
+                width: 210mm;
+                height: 148mm;
             }
             
             .print-page {
                 page-break-after: always;
                 page-break-inside: avoid;
                 box-sizing: border-box;
-                width: 100vw;
-                height: 100vh;
+                width: 210mm;
+                height: 148mm;
+                padding: 8mm;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                overflow: hidden;
             }
 
             .label-card {
                 border: 2px solid #000;
                 box-sizing: border-box;
                 background: #fff;
-                width: 96vw;  
-                height: 94vh;
-                display: flex;
-                flex-direction: row;
-                padding: 12px;
-                overflow: hidden;
-            }
-
-            /* CỘT TRÁI - PHÂN BỔ 52% ĐỂ MÃ VẠCH SPAN RỘNG RÃI */
-            .left-column {
-                width: 53%;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                border-right: 2px solid #000;
-                padding-right: 14px;
-                box-sizing: border-box;
-            }
-
-            .left-header {
-                display: flex;
-                align-items: center;
-                gap: 16px;
-                height: 32px;
-            }
-            .index-num { font-size: 28pt; font-weight: 900; color: #000; font-family: Arial, sans-serif; }
-            .header-mid-text { font-size: 13.5pt; font-weight: bold; font-family: Arial, sans-serif; }
-
-            .barcode-container {
                 width: 100%;
-                text-align: center;
-                margin: 4px 0;
-            }
-            /* Phóng to và dàn trải mã vạch */
-            .barcode-image {
-                width: 100% !important; /* Buộc SVG nhận 100% chiều rộng cột */
-                height: 95px;          /* Tăng chiều cao lên cực đại giống mẫu */
-                display: block;
-            }
-            
-            .horizontal-divider {
-                border-top: 2px solid #000;
-                margin: 4px 0;
-            }
-
-            .bottom-left-area {
+                height: 100%;
                 display: flex;
                 flex-direction: column;
-                align-items: center;
-                width: 100%;
-            }
-            .barcode-image.small {
-                height: 65px;          /* Tăng chiều cao mã vạch phía dưới */
-            }
-            .print-time {
-                align-self: flex-start;
-                font-size: 8pt;
-                color: #000;
-                font-weight: bold;
-                margin-top: 4px;
-            }
-
-            /* CỘT PHẢI - THÔNG TIN CHI TIẾT CHỮ */
-            .right-column {
-                width: 47%;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                padding-left: 14px;
-                box-sizing: border-box;
-            }
-
-            .sku-name {
-                font-size: 12pt;
-                font-weight: bold;
-                line-height: 1.3;
-                color: #000;
-                display: -webkit-box;
-                -webkit-line-clamp: 3;
-                -webkit-box-orient: vertical;
-                overflow: hidden;
-                height: 3.9em;
+                position: relative;
                 font-family: Arial, sans-serif;
             }
 
-            .sl-box {
+            .vertical-divider {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 42%;
+                border-left: 2px solid #000;
+                z-index: 10;
+            }
+
+            .center-divider {
+                border-top: 2px solid #000;
+                width: 100%;
+                margin: 0;
+                position: absolute;
+                top: 50%;
+                left: 0;
+                z-index: 10;
+            }
+
+            .grid-container {
+                display: grid;
+                grid-template-columns: 42% 58%;
+                grid-template-rows: 50% 50%;
+                width: 100%;
+                height: 100%;
+                box-sizing: border-box;
+            }
+
+            /* Ô 1: TRÊN BÊN TRÁI */
+            .cell-top-left {
+                grid-column: 1;
+                grid-row: 1;
+                padding: 12px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-sizing: border-box;
+            }
+
+            .top-left-header {
                 display: flex;
                 align-items: baseline;
+                gap: 12px;
+            }
+
+            .index-num {
+                font-size: 26pt;
+                font-weight: 900;
+                color: #000;
+                line-height: 1;
+            }
+
+            .mtvn-code-text {
+                font-size: 13pt;
+                font-weight: 900;
+                color: #000;
+                line-height: 1;
+            }
+
+            .qr-wrapper {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                margin-top: 4px;
+            }
+            
+            .qr-container {
+                width: 135px;
+                height: 135px;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .qr-container img {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: contain;
+            }
+
+            .qr-code-text {
+                font-size: 15pt; 
+                font-weight: 900; 
+                color: #000;
+                margin-top: 4px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+                letter-spacing: 0.5px;
+            }
+
+            /* Ô 2: TRÊN BÊN PHẢI */
+            .cell-top-right {
+                grid-column: 2;
+                grid-row: 1;
+                padding: 12px 12px 12px 20px;
+                display: flex;
+                flex-direction: column;
                 justify-content: flex-start;
                 gap: 8px;
-                margin-top: -5px;
+                box-sizing: border-box;
             }
-            .sl-label { font-size: 36pt; font-weight: 800; color: #000; font-family: Arial, sans-serif; }
-            .sl-value { font-size: 58pt; font-weight: 900; line-height: 0.8; color: #000; font-family: Arial, sans-serif; }
 
-            .location-id {
-                font-size: 18pt;
-                font-weight: 800;
-                font-family: monospace;
+            .top-right-header {
+                display: flex;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .ab-text {
+                font-size: 22pt;
+                font-weight: 900;
                 color: #000;
+                line-height: 1;
+            }
+
+            .sku-name-text {
+                font-size: 14pt;
+                font-weight: 900;
+                color: #000;
+                line-height: 1.3;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .notice-box {
+                margin-top: auto;
+                font-size: 11pt;
+                font-weight: 800;
+                color: #000;
+                line-height: 1.3;
+                border: 2px solid #000;
+                padding: 6px 10px;
+                background-color: #fff;
+            }
+
+            .notice-title {
+                font-size: 11.5pt;
+                font-weight: 900;
+                text-decoration: underline;
+                margin-right: 4px;
+            }
+
+            /* Ô 3: DƯỚI BÊN TRÁI */
+            .cell-bottom-left {
+                grid-column: 1;
+                grid-row: 2;
+                padding: 8px 12px;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-end;
+                box-sizing: border-box;
+            }
+
+            /* Dòng Kho Nhận Nổi Bật Siêu Cấp */
+            .receiving-wh-text {
+                font-size: 16pt;
+                font-weight: 900;
+                color: #000;
+                margin-top: 4px;
+                margin-bottom: 2px;
+                line-height: 1.1;
+                word-break: break-word;
+                letter-spacing: 0.5px;
+                text-transform: uppercase;
+                border: 1.5px dashed #000;
+                padding: 2px 6px;
+                display: inline-block;
+                width: fit-content;
+            }
+
+            .print-time {
+                font-size: 8.5pt;
+                color: #000;
+                font-weight: bold;
                 margin-top: 2px;
             }
 
-            .sku-code-text {
-                font-size: 11pt;
+            /* Ô 4: DƯỚI BÊN PHẢI */
+            .cell-bottom-right {
+                grid-column: 2;
+                grid-row: 2;
+                padding: 12px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                align-items: flex-end;
+                box-sizing: border-box;
+            }
+
+            .sl-box {
+                font-size: 46pt;
+                font-weight: 900;
+                color: #000;
+                line-height: 1;
+            }
+
+            .right-bottom-info {
+                text-align: right;
+            }
+
+            .location-id-text {
+                font-size: 18pt;
+                font-weight: 900;
+                color: #000;
+                margin-bottom: 2px;
+            }
+
+            .sku-id-text {
+                font-size: 13pt;
                 font-weight: bold;
                 color: #000;
-                word-break: break-all;
-                font-family: Arial, sans-serif;
-                margin-top: auto;
             }
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -271,29 +428,50 @@
             <div class="logo-icon">📦</div>
             <div class="logo-text">
                 <h2>MTO Picking Processor</h2>
-                <span>Perfect Barcode Size Template</span>
+                <span>A5 Landscape Template</span>
             </div>
         </div>
         <div>Status: <span class="status-ready">● Ready</span></div>
     </div>
 
-    <div class="upload-section">
-        <div id="pasteZone" class="paste-zone" contenteditable="true">
-            Bấm chuột vào đây rồi nhấn nút [Ctrl + V] để dán data copy từ Excel
+    <div class="inputs-container">
+        <div class="inputs-row">
+            <div class="input-block">
+                <div class="input-label">📄 MTO Order Number</div>
+                <input type="text" id="mtoOrderInput" class="input-field" placeholder="Nhập mã MTVN tại đây (Ví dụ: MTVN2607130044)" oninput="updateLabelsOnly()">
+            </div>
+            
+            <div class="input-block">
+                <div class="input-label">🏢 Kho Nhận</div>
+                <input type="text" id="receivingWarehouseInput" class="input-field" placeholder="Nhập tên Kho Nhận tại đây (Ví dụ: VNNL)" oninput="updateLabelsOnly()">
+            </div>
+        </div>
+        
+        <div class="input-block">
+            <div class="input-label">📋 Excel Data Paste Zone</div>
+            <div id="pasteZone" class="paste-zone" contenteditable="true">
+                Bấm chuột vào đây rồi nhấn nút [Ctrl + V] để dán data copy từ Excel
+            </div>
         </div>
     </div>
 
     <div class="picking-banner">
         <div class="banner-left">
             <h3>Picking List</h3>
-            <p>Ready for warehouse processing</p>
+            <p>Ready for A5 Print Layout (Prominent Notice Positioned at Bottom)</p>
         </div>
         <div class="banner-right">
-            <div class="total-box">
-                <div class="total-label">Total Items</div>
-                <div class="total-count" id="totalItems">0</div>
+            <div class="stats-group">
+                <div class="total-box">
+                    <div class="total-label">Total Items</div>
+                    <div class="total-count" id="totalItems">0</div>
+                </div>
+                <div class="total-box">
+                    <div class="total-label">Total Tasks</div>
+                    <div class="total-count" id="totalTasks" style="color: #fef08a;">0</div>
+                </div>
             </div>
-            <button class="btn-download-pdf" onclick="window.print()">📄 In Toàn Bộ Lô Tem (Khổ Ngang Chuẩn Mẫu)</button>
+            <button class="btn-download-pdf" onclick="window.print()">📄 In Toàn Bộ Lô Tem (Khổ A5 Ngang Chuẩn Mẫu)</button>
         </div>
     </div>
 
@@ -301,13 +479,13 @@
         <table>
             <thead>
                 <tr>
-                    <th style="width: 50px;"># No.</th>
-                    <th>Picking ID</th>
-                    <th>SKU ID</th>
-                    <th>SKU Name</th>
-                    <th>Location ID</th>
-                    <th>Quantity</th>
-                    <th>Device ID</th>
+                    <th style="width: 50px;" onclick="sortTable('no')"># No.<span class="sort-icon" id="icon-no"></span></th>
+                    <th onclick="sortTable('pickingId')">Picking ID<span class="sort-icon" id="icon-pickingId"></span></th>
+                    <th onclick="sortTable('skuId')">SKU ID<span class="sort-icon" id="icon-skuId"></span></th>
+                    <th onclick="sortTable('skuName')">SKU Name<span class="sort-icon" id="icon-skuName"></span></th>
+                    <th onclick="sortTable('locationId')">Location ID<span class="sort-icon" id="icon-locationId"></span></th>
+                    <th onclick="sortTable('quantity')">Quantity<span class="sort-icon" id="icon-quantity"></span></th>
+                    <th onclick="sortTable('deviceId')">Device ID<span class="sort-icon" id="icon-deviceId"></span></th>
                 </tr>
             </thead>
             <tbody id="tableBody">
@@ -323,7 +501,10 @@
 
 <script>
 const pasteZone = document.getElementById('pasteZone');
+const mtoOrderInput = document.getElementById('mtoOrderInput');
+const receivingWarehouseInput = document.getElementById('receivingWarehouseInput');
 let globalItems = [];
+let currentSort = { key: '', asc: true };
 
 pasteZone.addEventListener('focus', function() {
     if (this.innerText.includes("Bấm chuột vào đây")) this.innerHTML = "";
@@ -337,8 +518,7 @@ pasteZone.addEventListener('paste', function(e) {
     pasteZone.innerText = "Đã nhận dữ liệu thành công!";
     let rows = rawText.split(/\r?\n/);
     globalItems = [];
-    let totalQty = 0;
-    let skuCounts = {};
+    let skuCounts = {}; 
 
     rows.forEach((row) => {
         if (!row.trim()) return;
@@ -360,7 +540,9 @@ pasteZone.addEventListener('paste', function(e) {
 
         if (pickingId || skuId) {
             globalItems.push({ pickingId, skuId, skuName, locationId, quantity, deviceId });
-            if (skuId) skuCounts[skuId] = (skuCounts[skuId] || 0) + 1;
+            if (skuId) {
+                skuCounts[skuId] = (skuCounts[skuId] || 0) + 1;
+            }
         }
     });
 
@@ -371,8 +553,57 @@ pasteZone.addEventListener('paste', function(e) {
         return a.skuId.localeCompare(b.skuId); 
     });
 
+    currentSort = { key: '', asc: true };
+    updateTableAndLabels();
+});
+
+function sortTable(key) {
+    if (globalItems.length === 0) return;
+
+    if (currentSort.key === key) {
+        currentSort.asc = !currentSort.asc;
+    } else {
+        currentSort.key = key;
+        currentSort.asc = (key === 'quantity') ? false : true; 
+    }
+
+    globalItems.sort((a, b) => {
+        let valA = key === 'no' ? '' : a[key];
+        let valB = key === 'no' ? '' : b[key];
+
+        if (key === 'quantity') {
+            return currentSort.asc ? valA - valB : valB - valA;
+        } else {
+            let strA = String(valA).toLowerCase();
+            let strB = String(valB).toLowerCase();
+            if (strA < strB) return currentSort.asc ? -1 : 1;
+            if (strA > strB) return currentSort.asc ? 1 : -1;
+            return 0;
+        }
+    });
+
+    updateTableAndLabels();
+    updateSortIcons(key);
+}
+
+function updateSortIcons(selectedKey) {
+    const keys = ['no', 'pickingId', 'skuId', 'skuName', 'locationId', 'quantity', 'deviceId'];
+    keys.forEach(key => {
+        const icon = document.getElementById(`icon-${key}`);
+        if (key === selectedKey) {
+            icon.innerHTML = currentSort.asc ? ' ▲' : ' ▼';
+            icon.style.color = '#2563eb';
+        } else {
+            icon.innerHTML = '';
+        }
+    });
+}
+
+function updateTableAndLabels() {
+    let totalQty = 0;
     const tbody = document.getElementById('tableBody');
     tbody.innerHTML = '';
+    
     globalItems.forEach((item, index) => {
         totalQty += item.quantity;
         tbody.innerHTML += `
@@ -387,80 +618,119 @@ pasteZone.addEventListener('paste', function(e) {
             </tr>
         `;
     });
+    
     document.getElementById('totalItems').innerText = totalQty;
+    document.getElementById('totalTasks').innerText = globalItems.length;
 
     renderLandscapeLabels();
-});
+}
+
+function updateLabelsOnly() {
+    if (globalItems.length > 0) {
+        renderLandscapeLabels();
+    }
+}
+
+function getFormattedDate() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
 
 function renderLandscapeLabels() {
     const printArea = document.getElementById('printArea');
     printArea.innerHTML = '';
+    const currentPrintTime = getFormattedDate();
+    const mtoValue = mtoOrderInput.value.trim() || "";
+    const receivingWhValue = receivingWarehouseInput.value.trim() || "";
     
     globalItems.forEach((item, index) => {
         let globalIndex = index + 1;
-        
         let pageDiv = document.createElement('div');
         pageDiv.className = 'print-page';
         
+        let headerCode = item.pickingId ? item.pickingId : "N/A";
+        let deviceCode = item.deviceId ? item.deviceId : "N/A";
+        
         pageDiv.innerHTML = `
             <div class="label-card">
-                <div class="left-column">
-                    <div class="left-header">
-                        <div class="index-num">${globalIndex}</div>
-                        <div class="header-mid-text">MTVN2607080005 &nbsp;&nbsp; A</div>
-                    </div>
-                    
-                    <div class="barcode-container">
-                        <svg class="barcode-image" id="bc-pick-${globalIndex}"></svg>
-                    </div>
-                    
-                    <div class="horizontal-divider"></div>
-                    
-                    <div class="bottom-left-area">
-                        <svg class="barcode-image small" id="bc-dev-${globalIndex}"></svg>
-                        <div class="print-time">Thời gian in: 2026-07-08 22:33:29</div>
-                    </div>
-                </div>
+                <div class="vertical-divider"></div>
+                <div class="center-divider"></div>
                 
-                <div class="right-column">
-                    <div class="sku-name">${item.skuName}</div>
-                    
-                    <div class="sl-box">
-                        <span class="sl-label">SL:</span>
-                        <span class="sl-value">${item.quantity}</span>
+                <div class="grid-container">
+                    <!-- Ô 1: TOP LEFT -->
+                    <div class="cell-top-left">
+                        <div class="top-left-header">
+                            <span class="index-num">${globalIndex}</span>
+                            <span class="mtvn-code-text">${mtoValue}</span>
+                        </div>
+                        <div class="qr-wrapper">
+                            <div class="qr-container" id="qr-top-${globalIndex}"></div>
+                            <div class="qr-code-text">${headerCode}</div>
+                        </div>
                     </div>
                     
-                    <div class="location-id">${item.locationId}</div>
+                    <!-- Ô 2: TOP RIGHT -->
+                    <div class="cell-top-right">
+                        <div class="top-right-header">
+                            <span class="ab-text">AB</span>
+                            <div class="sku-name-text">${item.skuName || ''}</div>
+                        </div>
+                        <div class="notice-box">
+                            <span class="notice-title">CHÚ Ý:</span> Pick cho done task, 1 picking ID có thể có nhiều task pick, khi nào hết task mới qua picking ID mới.
+                        </div>
+                    </div>
                     
-                    <div class="sku-code-text">${item.skuId}</div>
+                    <!-- Ô 3: BOTTOM LEFT -->
+                    <div class="cell-bottom-left">
+                        <div class="qr-wrapper" style="margin-bottom: auto;">
+                            <div class="qr-container" id="qr-bot-${globalIndex}"></div>
+                            <div class="qr-code-text" style="text-align: left;">${deviceCode}</div>
+                        </div>
+                        ${receivingWhValue ? `<div class="receiving-wh-text">Kho Nhận: ${receivingWhValue}</div>` : ''}
+                        <div class="print-time">Thời gian in: ${currentPrintTime}</div>
+                    </div>
+                    
+                    <!-- Ô 4: BOTTOM RIGHT -->
+                    <div class="cell-bottom-right">
+                        <div class="sl-box">SL: ${item.quantity}</div>
+                        <div class="right-bottom-info">
+                            <div class="location-id-text">${item.locationId || ''}</div>
+                            <div class="sku-id-text">${item.skuId || ''}</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         `;
         
         printArea.appendChild(pageDiv);
 
-        // Sử dụng flat: true và tăng width/height để kéo căng mã vạch chuẩn đét
-        JsBarcode(`#bc-pick-${globalIndex}`, item.pickingId, {
-            format: "CODE128",
-            lineColor: "#000",
-            width: 2.8,       
-            height: 95,       /* Tăng chiều cao tối đa che phủ không gian trống */
-            displayValue: true,
-            fontSize: 18,
-            fontOptions: "bold",
-            flat: true        /* Ép mã vạch căng ngang mượt mà */
-        });
+        if (item.pickingId) {
+            new QRCode(document.getElementById(`qr-top-${globalIndex}`), {
+                text: item.pickingId,
+                width: 135,
+                height: 135,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.M
+            });
+        }
 
-        JsBarcode(`#bc-dev-${globalIndex}`, item.deviceId, {
-            format: "CODE128",
-            lineColor: "#000",
-            width: 2.0,
-            height: 65,       /* Tăng chiều cao mã vạch dưới */
-            displayValue: true,
-            fontSize: 14,
-            fontOptions: "bold",
-            flat: true
-        });
+        if (item.deviceId) {
+            new QRCode(document.getElementById(`qr-bot-${globalIndex}`), {
+                text: item.deviceId,
+                width: 135,
+                height: 135,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.M
+            });
+        }
     });
 }
 </script>
